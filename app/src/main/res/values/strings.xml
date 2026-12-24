@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Glass Launcher</string>
+    <string name="search_hint">Search apps, contacts, settings, calc…</string>
+    <string name="all_apps">All Apps</string>
+    <string name="work_profile">Work</string>
+    <string name="personal_profile">Personal</string>
+    <string name="no_results">No matches</string>
+    <string name="contacts_permission_hint">Allow contacts to search people</string>
+    <string name="grant">Allow</string>
+    <string name="no_alarm">No alarm</string>
+    <string name="search_web">Search web for “%1$s”</string>
+    <string name="calc_result">=%1$s</string>
+</resources>
