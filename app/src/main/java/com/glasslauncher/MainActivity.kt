@@ -1,9 +1,11 @@
 package com.glasslauncher
 
 import android.Manifest
+import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,6 +21,16 @@ import com.glasslauncher.ui.theme.GlassLauncherTheme
 class MainActivity : FragmentActivity() {
 
     private val viewModel: LauncherViewModel by viewModels()
+    private var promptedDefaultHome = false
+
+    private val roleHomeLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { _ ->
+        val rm = getSystemService(RoleManager::class.java)
+        if (rm?.isRoleHeld(RoleManager.ROLE_HOME) == true) {
+            viewModel.showToast("Glass Launcher is now your default Home app")
+        }
+    }
 
     private val contactsPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -61,6 +73,21 @@ class MainActivity : FragmentActivity() {
         super.onResume()
         viewModel.refreshSystemStatus()
         viewModel.refreshApps()
+        maybePromptDefaultHome()
+    }
+
+    private fun maybePromptDefaultHome() {
+        if (promptedDefaultHome) return
+        val rm = getSystemService(RoleManager::class.java) ?: return
+        if (!rm.isRoleAvailable(RoleManager.ROLE_HOME) || rm.isRoleHeld(RoleManager.ROLE_HOME)) return
+        promptedDefaultHome = true
+        runCatching {
+            roleHomeLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_HOME))
+        }.onFailure {
+            runCatching {
+                startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
