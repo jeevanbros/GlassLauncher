@@ -31,7 +31,6 @@ import com.glasslauncher.data.repository.SystemStatusRepository
 import com.glasslauncher.data.repository.TiltOffset
 import com.glasslauncher.data.repository.UpdateRepository
 import com.glasslauncher.data.repository.WeatherRepository
-import com.glasslauncher.service.GlassNotificationListener
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -90,11 +89,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                         dockApps = resolveDockApps(state.apps, prefs)
                     )
                 }
-            }
-        }
-        viewModelScope.launch {
-            GlassNotificationListener.badgeCounts.collect { counts ->
-                _uiState.update { it.copy(badgeCounts = counts) }
             }
         }
         viewModelScope.launch {
