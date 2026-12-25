@@ -1,8 +1,8 @@
 # Glass Launcher — Install & Update Guide
 
 ## Install
-1. Download `app-release.apk` from the latest GitHub Release.
-2. (Optional) Verify checksum against `app-release.apk.sha256`.
+1. Download `GlassLauncher-vX.Y.Z.apk` from the latest GitHub Release.
+2. (Optional) Verify checksum against `GlassLauncher-vX.Y.Z.apk.sha256`.
 3. Transfer or open the APK on Android 12+ (API 31+) and allow "Install unknown apps" for your browser/file manager.
 4. Open **Glass Launcher** and set it as your default **Home app** in Android Settings → Apps → Default apps → Home app.
 

@@ -27,36 +27,42 @@ class UpdateRepository(
                     setRequestProperty("Accept", "application/vnd.github+json")
                     setRequestProperty("User-Agent", "GlassLauncher/$currentVersion")
                 }
-                if (conn.responseCode == 404) {
-                    return@runCatching null
-                }
-                if (conn.responseCode !in 200..299) {
-                    error("HTTP ${conn.responseCode}")
-                }
-                val text = conn.inputStream.bufferedReader().use { it.readText() }
-                conn.disconnect()
-                val obj = JSONObject(text)
-                val tag = obj.optString("tag_name").trim()
-                val htmlUrl = obj.optString("html_url").trim()
-                val body = obj.optString("body").trim()
-                val assets = obj.optJSONArray("assets")
-                var apkUrl: String? = null
-                if (assets != null) {
-                    for (i in 0 until assets.length()) {
-                        val a = assets.getJSONObject(i)
-                        val name = a.optString("name")
-                        if (name.endsWith(".apk")) {
-                            apkUrl = a.optString("browser_download_url")
-                            break
+                try {
+                    if (conn.responseCode == 404) {
+                        return@runCatching null
+                    }
+                    if (conn.responseCode !in 200..299) {
+                        error("HTTP ${conn.responseCode}")
+                    }
+                    val text = conn.inputStream.bufferedReader().use { it.readText() }
+                    val obj = JSONObject(text)
+                    val tag = obj.optString("tag_name").trim()
+                    val htmlUrl = obj.optString("html_url").trim()
+                    val allowedPrefix = "https://github.com/$githubRepo/releases/"
+                    val safeHtmlUrl = if (htmlUrl.startsWith(allowedPrefix)) htmlUrl else "https://github.com/$githubRepo/releases/latest"
+                    val body = obj.optString("body").trim()
+                    val assets = obj.optJSONArray("assets")
+                    var apkUrl: String? = null
+                    if (assets != null) {
+                        for (i in 0 until assets.length()) {
+                            val a = assets.getJSONObject(i)
+                            val name = a.optString("name")
+                            val dl = a.optString("browser_download_url")
+                            if (name.endsWith(".apk") && dl.startsWith("https://github.com/$githubRepo/releases/download/")) {
+                                apkUrl = dl
+                                if (name.startsWith("GlassLauncher-")) break
+                            }
                         }
                     }
+                    ReleaseInfo(
+                        tagName = tag,
+                        htmlUrl = safeHtmlUrl,
+                        body = body,
+                        apkDownloadUrl = apkUrl
+                    )
+                } finally {
+                    conn.disconnect()
                 }
-                ReleaseInfo(
-                    tagName = tag,
-                    htmlUrl = htmlUrl,
-                    body = body,
-                    apkDownloadUrl = apkUrl
-                )
             }
         }
 
